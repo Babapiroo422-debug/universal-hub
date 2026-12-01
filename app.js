@@ -1,48 +1,184 @@
-const $ = (s)=>document.querySelector(s);
-const $$ = (s)=>[...document.querySelectorAll(s)];
-const pageNames={dashboard:"Dashboard",stundenplan:"Stundenplan",klassenbuch:"Klassenbuch",anwesenheit:"Anwesenheit",noten:"Noten",aufgaben:"Aufgaben",kalender:"Kalender",nachrichten:"Nachrichten",dateien:"Dateien",ankundigungen:"Ankündigungen",personen:"Personenverwaltung",klassen:"Klassen & Gruppen",verwaltung:"Schulverwaltung"};
-const pages={
- stundenplan:["Stundenplan","Deine Unterrichtsübersicht für die Woche."],
- klassenbuch:["Klassenbuch","Unterrichtsinhalte, Hausaufgaben und Einträge verwalten."],
- anwesenheit:["Anwesenheit","Anwesenheit und Fehlzeiten dokumentieren."],
- noten:["Notenbuch","Leistungen und Bewertungen übersichtlich verwalten."],
- aufgaben:["Aufgaben","Aufgaben erstellen, verteilen und nachverfolgen."],
- kalender:["Kalender","Schultermine, Prüfungen und Veranstaltungen."],
- nachrichten:["Nachrichten","Kommunikation innerhalb deiner Schule."],
- dateien:["Dateien","Dokumente und Unterrichtsmaterialien."],
- ankundigungen:["Ankündigungen","Wichtige Mitteilungen für die Schulgemeinschaft."],
- personen:["Personenverwaltung","Benutzer hinzufügen und Rollen verwalten."],
- klassen:["Klassen & Gruppen","Klassen, Kurse und Arbeitsgruppen organisieren."],
- verwaltung:["Schulverwaltung","Einstellungen und zentrale Schulorganisation."]
-};
-function showPage(key){
- $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===key));
- $("#crumb").textContent=pageNames[key]||"Dashboard";
- if(key==="dashboard"){ $("#pageTitle").textContent="Guten Tag, Usta 👋";$("#pageSubtitle").textContent="Hier ist die Übersicht deiner Schule.";$("#pageContent").innerHTML=dashboardHTML;wireDynamic();return;}
- const p=pages[key]||["Dashboard",""];
- $("#pageTitle").textContent=p[0];$("#pageSubtitle").textContent=p[1];
- const admin=["personen","klassen","verwaltung"].includes(key);
- $("#pageContent").innerHTML=`
- <section class="panel"><div class="panel-heading"><div><h2>${p[0]}</h2><p>${p[1]}</p></div>${key==="personen"?'<button class="btn btn-primary" id="pageAdd">＋ Person hinzufügen</button>':''}</div>
- <div class="empty-state"><div class="empty-symbol">${({stundenplan:"▤",klassenbuch:"▣",anwesenheit:"✓",noten:"◈",aufgaben:"☷",kalender:"▦",nachrichten:"✉",dateien:"▱",ankundigungen:"◉",personen:"♙",klassen:"▦",verwaltung:"⚙"})[key]||"▦"}</div><h3>${key==="personen"?"Personen deiner Schule":p[0]}</h3><p>${key==="personen"?"Hier verwaltest du Lehrkräfte, Schüler, Eltern und weitere Mitarbeitende.":"Dieser Bereich ist vorbereitet. Die Datenbank- und Rollenfunktionen werden als nächster Schritt verbunden."}</p>${key==="personen"?'<button class="btn btn-primary" id="emptyAdd">＋ Neue Person</button>':''}</div></section>`;
- $("#pageAdd")?.addEventListener("click",openModal);$("#emptyAdd")?.addEventListener("click",openModal);
-}
-const dashboardHTML=$("#pageContent").innerHTML;
-function wireDynamic(){
- $$("[data-open]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.open)));
-}
-$$("[data-page]").forEach(b=>b.addEventListener("click",()=>{showPage(b.dataset.page);$("#sidebar").classList.remove("open")}));
-wireDynamic();
-function openModal(){$("#modal").classList.add("show")}
-function closeModal(){$("#modal").classList.remove("show")}
-$("#quickAdd").addEventListener("click",openModal);$("#modalClose").addEventListener("click",closeModal);
-$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
-function slug(v){return v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,".").replace(/^\.+|\.+$/g,"")}
-function updateEmail(){const a=slug($("#firstName").value)||"vorname",b=slug($("#lastName").value)||"nachname";$("#generatedEmail").textContent=`${a}.${b}@school.com`}
-$("#firstName").addEventListener("input",updateEmail);$("#lastName").addEventListener("input",updateEmail);
-$("#personForm").addEventListener("submit",e=>{e.preventDefault();const name=$("#firstName").value+" "+$("#lastName").value;const email=$("#generatedEmail").textContent;closeModal();e.target.reset();updateEmail();toast(`${name} wurde lokal zur Vorschau hinzugefügt (${email}).`)});
-function toast(msg){$("#toast").textContent=msg;$("#toast").classList.add("show");setTimeout(()=>$("#toast").classList.remove("show"),3500)}
-$("#themeToggle").addEventListener("click",()=>{document.body.classList.toggle("light");$("#themeToggle small").textContent=document.body.classList.contains("light")?"Light":"Dark"});
-$("#quickRole").addEventListener("click",()=>{const roles=["Schulleitung","Lehrkraft","Schüler","Eltern"];const current=roles.indexOf($("#roleLabel").textContent);const next=roles[(current+1)%roles.length];$("#roleLabel").textContent=next;$("#quickRole").textContent="Ansicht: "+next+"⌄";toast("Vorschauansicht: "+next)});
-$("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.add("open"));$("#closeSidebar").addEventListener("click",()=>$("#sidebar").classList.remove("open"));
-const d=new Date();$("#todayLabel").textContent=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"}).toUpperCase();
+(() => {
+  const root = document.getElementById("app");
+  const cfg = window.UNIVERSAL_HUB_CONFIG || {};
+  const ready = cfg.supabaseUrl && cfg.supabaseAnonKey &&
+    cfg.supabaseAnonKey !== "BURAYA_PUBLISHABLE_KEY_YAPISTIR" &&
+    window.supabase && window.supabase.createClient;
+  if (!ready) {
+    root.innerHTML = `<section class="loading-panel"><div class="brand-mark">U</div><h2>Supabase bağlantısı eksik</h2><p>config.js dosyasına Project URL ve Publishable key ekle.</p></section>`;
+    return;
+  }
+  const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  let currentUser = null, hubs = [], activeHub = null, authMode = "signup";
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const typeLabel = t => ({school:"School Hub",business:"Business Hub",personal:"Personal Hub",custom:"Custom Hub"}[t] || t);
+  const typeIcon = t => ({school:"▦",business:"◈",personal:"✦",custom:"◇"}[t] || "◇");
+  function flash(el, text, kind="ok") { el.textContent=text; el.className=`message show ${kind}`; }
+
+  async function init() {
+    const { data: { session } } = await db.auth.getSession();
+    currentUser = session?.user || null;
+    if (currentUser) await renderDashboard(); else renderAuth();
+    db.auth.onAuthStateChange(async (_event, session) => {
+      currentUser = session?.user || null;
+      if (currentUser) await renderDashboard(); else renderAuth();
+    });
+  }
+
+  function renderAuth() {
+    authMode = "signup";
+    root.innerHTML = `
+      <section class="auth-wrap">
+        <div class="hero">
+          <div class="brand"><div class="brand-mark">U</div><span>universal<span class="gradient">hub</span></span></div>
+          <div class="eyebrow" style="margin-top:55px">ONE ACCOUNT. YOUR WORKSPACE.</div>
+          <h1>Everything you need.<br><span class="gradient">One connected hub.</span></h1>
+          <p>Okul, işletme, kişisel alan veya kendi kurallarınla özel bir Hub oluştur. Ekiplerini, içeriklerini ve topluluklarını tek bir yerde yönet.</p>
+          <div class="feature-list"><span class="pill">✦ Custom workspaces</span><span class="pill">◈ Roles & permissions</span><span class="pill">◎ Community forum</span></div>
+        </div>
+        <div class="auth-card">
+          <h2 id="auth-title">Hesabını oluştur</h2><p class="muted tiny" id="auth-sub">Universal Hub'a katıl. Başlamak için okul gerekmez.</p>
+          <div class="tabs"><button id="tab-signup" class="active">Sign Up</button><button id="tab-signin">Sign In</button></div>
+          <form id="auth-form">
+            <div class="field" id="name-field"><label>Adın</label><input id="full-name" autocomplete="name" placeholder="Ad Soyad" required></div>
+            <div class="field"><label>E-posta</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com" required></div>
+            <div class="field"><label>Şifre</label><input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="En az 8 karakter" required></div>
+            <button class="primary full" id="auth-submit">Hesap oluştur</button>
+          </form>
+          <div id="auth-message" class="message"></div>
+          <p class="notice">Devam ederek hesabının Supabase Auth üzerinden güvenli şekilde oluşturulmasını sağlarsın. Şifren bu web sitesinde saklanmaz.</p>
+        </div>
+      </section>`;
+    const setMode = mode => {
+      authMode = mode;
+      document.getElementById("tab-signup").classList.toggle("active",mode==="signup");
+      document.getElementById("tab-signin").classList.toggle("active",mode==="signin");
+      document.getElementById("auth-title").textContent=mode==="signup"?"Hesabını oluştur":"Tekrar hoş geldin";
+      document.getElementById("auth-sub").textContent=mode==="signup"?"Universal Hub'a katıl. Başlamak için okul gerekmez.":"Hesabına giriş yap ve Hub'larına devam et.";
+      document.getElementById("name-field").classList.toggle("hidden",mode==="signin");
+      document.getElementById("full-name").required=mode==="signup";
+      document.getElementById("password").autocomplete=mode==="signup"?"new-password":"current-password";
+      document.getElementById("auth-submit").textContent=mode==="signup"?"Hesap oluştur":"Sign In";
+      document.getElementById("auth-message").className="message";
+    };
+    document.getElementById("tab-signup").onclick=()=>setMode("signup");
+    document.getElementById("tab-signin").onclick=()=>setMode("signin");
+    document.getElementById("auth-form").onsubmit=async e=>{
+      e.preventDefault();
+      const btn=document.getElementById("auth-submit"), msg=document.getElementById("auth-message");
+      btn.disabled=true;btn.textContent="Lütfen bekle…";
+      const email=document.getElementById("email").value.trim();
+      const password=document.getElementById("password").value;
+      let result;
+      if(authMode==="signup"){
+        result=await db.auth.signUp({email,password,options:{data:{full_name:document.getElementById("full-name").value.trim()}}});
+      } else result=await db.auth.signInWithPassword({email,password});
+      btn.disabled=false;btn.textContent=authMode==="signup"?"Hesap oluştur":"Sign In";
+      if(result.error){flash(msg,result.error.message,"error");return;}
+      if(authMode==="signup" && !result.data.session){
+        flash(msg,"Kayıt oluşturuldu. E-postana gelen doğrulama bağlantısını aç, sonra Sign In yap.","ok");
+      } else if(result.data.session){currentUser=result.data.user;await renderDashboard();}
+    };
+  }
+
+  async function loadHubs() {
+    const {data,error}=await db.from("hubs").select("id,name,slug,hub_type,description,created_at").order("created_at",{ascending:false});
+    if(error) throw error; hubs=data||[];
+  }
+  async function renderDashboard() {
+    try { await loadHubs(); } catch(e) { root.innerHTML=`<section class="loading-panel"><h2>Veriler yüklenemedi</h2><p>${esc(e.message)}</p><button class="secondary" onclick="location.reload()">Yenile</button></section>`; return; }
+    root.innerHTML=`
+      <div class="app-shell">
+        <aside class="sidebar">
+          <div class="brand"><div class="brand-mark">U</div><span>universal<span class="gradient">hub</span></span></div>
+          <div><div class="nav-label">WORKSPACE</div><nav class="nav">
+            <button class="active" data-page="home"><span class="nav-icon">⌂</span>Overview</button>
+            <button data-page="forum"><span class="nav-icon">◎</span>Forum</button>
+          </nav></div>
+          <div class="side-bottom"><div class="nav-label">ACCOUNT</div><nav class="nav"><button id="signout"><span class="nav-icon">↗</span>Sign Out</button></nav></div>
+        </aside>
+        <main class="main">
+          <header class="topbar"><div><div class="eyebrow">YOUR UNIVERSAL SPACE</div><h1 id="page-title">Universal Dashboard</h1></div><div class="user-chip">${esc(currentUser?.email||"Account")}</div></header>
+          <section id="page-content"></section>
+        </main>
+      </div>`;
+    document.getElementById("signout").onclick=()=>db.auth.signOut();
+    document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));b.classList.add("active");b.dataset.page==="forum"?renderForumHome():renderHome();});
+    renderHome();
+  }
+  function renderHome(){
+    document.getElementById("page-title").textContent="Universal Dashboard";
+    const content=document.getElementById("page-content");
+    content.innerHTML=`
+      <section class="welcome"><div class="eyebrow">WELCOME TO YOUR SPACE</div><h2>Merhaba${currentUser?.user_metadata?.full_name ? ", "+esc(currentUser.user_metadata.full_name.split(" ")[0]) : ""}.</h2><p>İhtiyacına göre bir Hub oluştur. Okul sahibi olman veya önceden bir kurumun olması gerekmez.</p></section>
+      <div class="section-head"><h2>My Hubs <span class="muted">(${hubs.length})</span></h2><button class="primary" id="create-hub">＋ Create Hub</button></div>
+      <div class="grid" id="hub-grid">${hubs.length?hubs.map(h=>`<article class="hub-card"><div class="hub-top"><div class="hub-symbol">${typeIcon(h.hub_type)}</div><span class="pill">${esc(typeLabel(h.hub_type))}</span></div><h3>${esc(h.name)}</h3><p>${esc(h.description||h.slug)}</p><button class="secondary" data-open="${esc(h.id)}">Open Hub →</button></article>`).join(""):`<div class="empty"><div style="font-size:28px;margin-bottom:10px">✦</div><strong>Henüz bir Hub oluşturmadın.</strong><p>İlk çalışma alanını şimdi oluşturabilirsin.</p></div>`}</div>
+      <div class="section-head"><h2>Explore</h2></div><div class="grid">
+        <div class="feature-card"><div class="hub-symbol">▦</div><h3>School Hub</h3><p class="muted tiny">Sınıflar, ders programı, yoklama ve okul yönetimi.</p></div>
+        <div class="feature-card"><div class="hub-symbol">◈</div><h3>Business Hub</h3><p class="muted tiny">Ekipler, görevler, üyeler ve işletme yönetimi.</p></div>
+        <div class="feature-card"><div class="hub-symbol">✦</div><h3>Personal / Custom</h3><p class="muted tiny">Kendi rollerin ve modüllerinle kişisel alan.</p></div>
+      </div>`;
+    document.getElementById("create-hub").onclick=showCreateHub;
+    content.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{activeHub=hubs.find(h=>h.id===b.dataset.open);renderHub();});
+  }
+  function showCreateHub(){
+    const backdrop=document.createElement("div");backdrop.className="modal-backdrop";
+    backdrop.innerHTML=`<section class="modal"><h2>Create a Hub</h2><p class="muted tiny">Çalışma alanının temel bilgilerini gir. Ayrıntıları daha sonra geliştirebilirsin.</p>
+      <form id="hub-form">
+        <div class="field"><label>Hub type</label><select id="hub-type"><option value="school">School Hub</option><option value="business">Business Hub</option><option value="personal">Personal Hub</option><option value="custom">Custom Hub</option></select></div>
+        <div class="field"><label>Hub name</label><input id="hub-name" required maxlength="70" placeholder="Örn. Northstar Academy"></div>
+        <div class="field"><label>Unique URL name (slug)</label><input id="hub-slug" required pattern="[a-z0-9-]+" maxlength="40" placeholder="northstar-academy"></div>
+        <div class="field"><label>Description (optional)</label><textarea id="hub-description" rows="3" placeholder="Bu Hub ne için kullanılacak?"></textarea></div>
+        <div id="hub-msg" class="message"></div>
+        <div class="modal-actions"><button type="button" class="ghost" id="cancel-hub">Cancel</button><button class="primary">Create Hub</button></div>
+      </form></section>`;
+    root.appendChild(backdrop);backdrop.querySelector("#cancel-hub").onclick=()=>backdrop.remove();
+    const name=backdrop.querySelector("#hub-name"),slug=backdrop.querySelector("#hub-slug");
+    name.addEventListener("input",()=>{if(!slug.dataset.edited)slug.value=name.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");});
+    slug.addEventListener("input",()=>slug.dataset.edited="1");
+    backdrop.querySelector("#hub-form").onsubmit=async e=>{
+      e.preventDefault();const btn=backdrop.querySelector("button.primary"),msg=backdrop.querySelector("#hub-msg");btn.disabled=true;
+      const payload={name:name.value.trim(),slug:slug.value.trim().toLowerCase(),hub_type:backdrop.querySelector("#hub-type").value,description:backdrop.querySelector("#hub-description").value.trim()||null,created_by:currentUser.id};
+      const {data,error}=await db.from("hubs").insert(payload).select().single();
+      if(error){flash(msg,error.message,"error");btn.disabled=false;return;}
+      const {error:memberError}=await db.from("hub_members").insert({hub_id:data.id,user_id:currentUser.id,role_name:"Owner"});
+      if(memberError){flash(msg,"Hub oluşturuldu fakat üyelik kaydı tamamlanamadı: "+memberError.message,"error");btn.disabled=false;return;}
+      const {error:roleError}=await db.from("hub_roles").insert({hub_id:data.id,name:"Owner",permissions:{all:true}});
+      if(roleError){console.warn(roleError);}
+      backdrop.remove();await renderDashboard();
+    };
+  }
+  async function renderHub(){
+    document.getElementById("page-title").textContent=activeHub.name;
+    document.querySelectorAll("[data-page]").forEach(x=>x.classList.remove("active"));
+    const content=document.getElementById("page-content");
+    content.innerHTML=`<div class="toolbar" style="margin-bottom:18px"><button class="ghost" id="back-hubs">← My Hubs</button><span class="pill">${esc(typeLabel(activeHub.hub_type))}</span></div>
+      <section class="welcome"><div class="eyebrow">${esc(activeHub.slug)}</div><h2>${esc(activeHub.name)}</h2><p>${esc(activeHub.description||"Your workspace is ready.")}</p></section>
+      <div class="section-head"><h2>Community Forum</h2><button class="primary" id="new-topic">＋ New topic</button></div>
+      <section class="content-panel"><div id="topics"><p class="muted">Forum konuları yükleniyor…</p></div></section>`;
+    document.getElementById("back-hubs").onclick=()=>{activeHub=null;renderHome();};
+    document.getElementById("new-topic").onclick=showNewTopic;
+    await loadTopics();
+  }
+  async function loadTopics(){
+    const box=document.getElementById("topics");if(!box)return;
+    const {data,error}=await db.from("forum_topics").select("id,title,content,created_at,author_id").eq("hub_id",activeHub.id).order("created_at",{ascending:false});
+    if(error){box.innerHTML=`<p class="muted">${esc(error.message)}</p>`;return;}
+    box.innerHTML=data.length?data.map(t=>`<article class="topic"><h3>${esc(t.title)}</h3><p>${esc(t.content)}</p><div class="muted tiny" style="margin-top:8px">${new Date(t.created_at).toLocaleString("tr-TR")}</div></article>`).join(""):`<div class="empty">Henüz konu yok. İlk konuyu sen başlat.</div>`;
+  }
+  function showNewTopic(){
+    const backdrop=document.createElement("div");backdrop.className="modal-backdrop";
+    backdrop.innerHTML=`<section class="modal"><h2>New forum topic</h2><form id="topic-form"><div class="field"><label>Title</label><input id="topic-title" required maxlength="140" placeholder="Konu başlığı"></div><div class="field"><label>Message</label><textarea id="topic-content" rows="5" required placeholder="Mesajını yaz…"></textarea></div><div id="topic-msg" class="message"></div><div class="modal-actions"><button type="button" class="ghost" id="cancel-topic">Cancel</button><button class="primary">Publish topic</button></div></form></section>`;
+    root.appendChild(backdrop);backdrop.querySelector("#cancel-topic").onclick=()=>backdrop.remove();
+    backdrop.querySelector("#topic-form").onsubmit=async e=>{e.preventDefault();const msg=backdrop.querySelector("#topic-msg"),btn=backdrop.querySelector("button.primary");btn.disabled=true;
+      const {error}=await db.from("forum_topics").insert({hub_id:activeHub.id,author_id:currentUser.id,title:backdrop.querySelector("#topic-title").value.trim(),content:backdrop.querySelector("#topic-content").value.trim()});
+      if(error){flash(msg,error.message,"error");btn.disabled=false;return;}backdrop.remove();await loadTopics();};
+  }
+  function renderForumHome(){
+    document.getElementById("page-title").textContent="Forum";
+    document.getElementById("page-content").innerHTML=`<section class="welcome"><h2>Hub Forumları</h2><p>Bir Hub seçerek o çalışma alanının forumuna git.</p></section><div class="grid">${hubs.length?hubs.map(h=>`<article class="hub-card"><div class="hub-symbol">◎</div><h3>${esc(h.name)}</h3><p>${esc(typeLabel(h.hub_type))}</p><button class="secondary" data-forum="${esc(h.id)}">Open forum →</button></article>`).join(""):`<div class="empty">Önce bir Hub oluşturmalısın.</div>`}</div>`;
+    document.querySelectorAll("[data-forum]").forEach(b=>b.onclick=()=>{activeHub=hubs.find(h=>h.id===b.dataset.forum);renderHub();});
+  }
+  init();
+})();
