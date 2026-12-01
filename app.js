@@ -6,8 +6,9 @@
   const checks = {
     config: !!window.UNIVERSAL_HUB_CONFIG,
     url: !!cfg.supabaseUrl,
-    key: !!cfg.supabaseAnonKey &&
-         cfg.supabaseAnonKey !== "sb_publishable_WOLrioKUnwrq57LpN4HjaQ_SrXpov8C",
+    key: typeof cfg.supabaseAnonKey === "string" &&
+     cfg.supabaseAnonKey.trim().startsWith("sb_publishable_") &&
+     cfg.supabaseAnonKey.trim().length > 20,
     library: !!window.supabase,
     createClient: !!window.supabase?.createClient
   };
