@@ -3,5 +3,5 @@
 // Secret / service_role key ASLA buraya yazılmaz.
 window.UNIVERSAL_HUB_CONFIG = {
   supabaseUrl: "https://lplbuvksyknjoargkcay.supabase.co",
-  supabaseAnonKey: "BURAYA_PUBLISHABLE_KEY_YAPISTIR"
+  supabaseAnonKey: "sb_publishable_WOLrioKUnwrq57LpN4HjaQ_SrXpov8C"
 };
