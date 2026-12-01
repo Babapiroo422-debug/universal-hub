@@ -4,33 +4,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b13">
 
   <title>Universal Hub</title>
   <meta name="description" content="One account. Your workspace.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
   <div id="app">
-    <div class="loading-screen">
-      <div class="brand-mark">U</div>
-      <p>Universal Hub yükleniyor...</p>
+    <div style="min-height:100vh;display:grid;place-items:center;background:#090b13;color:white;font-family:Arial,sans-serif">
+      <div style="text-align:center">
+        <div style="font-size:42px;font-weight:800">U</div>
+        <p>Universal Hub yükleniyor...</p>
+      </div>
     </div>
   </div>
 
-  <!-- Supabase library -->
+  <!-- 1. Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- Project configuration -->
-  <script src="config.js"></script>
+  <!-- 2. Configuration -->
+  <script src="./config.js"></script>
 
-  <!-- Main application -->
-  <script src="app.js"></script>
+  <!-- 3. Application -->
+  <script src="./app.js"></script>
 </body>
 </html>
