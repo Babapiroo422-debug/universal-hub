@@ -1,26 +1,125 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10172a">
-  <meta name="description" content="Universal Hub – One account. Multiple possibilities.">
-  <title>Universal Hub</title>
+  <meta name="theme-color" content="#111827">
+  <title>Universal Hub | School</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" id="brand-home"><span class="brand-mark">U</span><span>Universal <b>Hub</b></span></a>
-      <div class="top-actions">
-        <button class="icon-btn" id="theme-toggle" aria-label="Change theme">☼</button>
-        <span class="avatar" id="user-avatar">U</span>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">U</div>
+        <div><strong>Universal Hub</strong><small>School Workspace</small></div>
+        <button class="icon-btn mobile-close" id="closeSidebar" aria-label="Close menu">×</button>
       </div>
-    </header>
-    <main id="view" class="view" aria-live="polite"></main>
-    <footer class="footer">Universal Hub <span>•</span> Connect. Work. Learn.</footer>
+      <div class="school-switch">
+        <div class="school-avatar">GH</div>
+        <div class="school-meta"><strong>Gesamtschule</strong><small>School Workspace</small></div>
+        <span class="chevron">⌄</span>
+      </div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav id="navigation">
+        <button class="nav-item active" data-page="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-item" data-page="stundenplan"><span>▤</span> Stundenplan</button>
+        <button class="nav-item" data-page="klassenbuch"><span>▣</span> Klassenbuch</button>
+        <button class="nav-item" data-page="anwesenheit"><span>✓</span> Anwesenheit</button>
+        <button class="nav-item" data-page="noten"><span>◈</span> Noten</button>
+        <button class="nav-item" data-page="aufgaben"><span>☷</span> Aufgaben</button>
+        <button class="nav-item" data-page="kalender"><span>▦</span> Kalender</button>
+        <button class="nav-item" data-page="nachrichten"><span>✉</span> Nachrichten <i class="nav-count">3</i></button>
+        <button class="nav-item" data-page="dateien"><span>▱</span> Dateien</button>
+        <button class="nav-item" data-page="ankundigungen"><span>◉</span> Ankündigungen</button>
+      </nav>
+      <div class="nav-label admin-label">VERWALTUNG</div>
+      <nav>
+        <button class="nav-item admin-only" data-page="personen"><span>♙</span> Personen</button>
+        <button class="nav-item admin-only" data-page="klassen"><span>▦</span> Klassen & Gruppen</button>
+        <button class="nav-item admin-only" data-page="verwaltung"><span>⚙</span> Schulverwaltung</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="themeToggle"><span>◐</span> Erscheinungsbild <small>Dark</small></button>
+        <div class="profile-mini"><div class="avatar">UY</div><div><strong>Usta Yılmaz</strong><small id="roleLabel">Schulleitung</small></div><button class="dots">···</button></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+        <div class="breadcrumbs">School Workspace <span>/</span> <strong id="crumb">Dashboard</strong></div>
+        <div class="top-actions">
+          <button class="icon-btn" title="Search">⌕</button>
+          <button class="icon-btn notification" title="Notifications">♧<b></b></button>
+          <div class="top-avatar">UY</div>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="welcome-row">
+          <div><p class="eyebrow" id="todayLabel">SCHOOL WORKSPACE</p><h1 id="pageTitle">Guten Tag, Usta 👋</h1><p class="subheading" id="pageSubtitle">Hier ist die Übersicht deiner Schule.</p></div>
+          <div class="welcome-actions"><button class="btn btn-ghost" id="quickRole">Ansicht: Schulleitung⌄</button><button class="btn btn-primary" id="quickAdd">＋ Person hinzufügen</button></div>
+        </div>
+
+        <div id="pageContent">
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Schülerinnen & Schüler</span><span class="stat-icon blue">♙</span></div><strong>842</strong><small class="positive">↑ 12 <span>im Vergleich zum Vormonat</span></small></article>
+            <article class="stat-card"><div class="stat-top"><span>Lehrkräfte</span><span class="stat-icon purple">♧</span></div><strong>64</strong><small>Aktive Mitarbeitende</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Klassen</span><span class="stat-icon orange">▦</span></div><strong>32</strong><small>Von Klasse 5 bis 13</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Heute abwesend</span><span class="stat-icon green">✓</span></div><strong>18</strong><small><span class="muted">2,1 % der Schülerschaft</span></small></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel schedule-panel">
+              <div class="panel-heading"><div><h2>Stundenplan heute</h2><p>Montag · Dein Überblick</p></div><button class="text-btn" data-open="stundenplan">Gesamten Plan ansehen →</button></div>
+              <div class="lesson-list">
+                <div class="lesson"><time>08:00<br><small>08:45</small></time><div class="lesson-color c-blue"></div><div class="lesson-info"><strong>Mathematik</strong><small>9A · Raum 204 · Frau Schneider</small></div><span class="lesson-status">Beendet</span></div>
+                <div class="lesson"><time>09:00<br><small>09:45</small></time><div class="lesson-color c-purple"></div><div class="lesson-info"><strong>Deutsch</strong><small>9A · Raum 108 · Herr Weber</small></div><span class="lesson-status current">Aktuell</span></div>
+                <div class="lesson"><time>10:00<br><small>10:45</small></time><div class="lesson-color c-orange"></div><div class="lesson-info"><strong>Englisch</strong><small>9A · Raum 212 · Frau Klein</small></div><span class="lesson-status">Geplant</span></div>
+                <div class="lesson"><time>11:00<br><small>11:45</small></time><div class="lesson-color c-green"></div><div class="lesson-info"><strong>Biologie</strong><small>9A · Raum 017 · Herr Fischer</small></div><span class="lesson-status">Geplant</span></div>
+              </div>
+            </section>
+            <section class="panel announcements-panel">
+              <div class="panel-heading"><div><h2>Ankündigungen</h2><p>Neuigkeiten aus deiner Schule</p></div><button class="text-btn" data-open="ankundigungen">Alle ansehen →</button></div>
+              <article class="announcement"><div class="announce-icon blue">ⓘ</div><div><strong>Elternabend – Jahrgang 9</strong><p>Der Elternabend findet am Donnerstag um 18:00 Uhr statt.</p><small>Heute · Schulleitung</small></div></article>
+              <article class="announcement"><div class="announce-icon orange">!</div><div><strong> geänderte Busverbindungen</strong><p>Bitte beachtet die aktuellen Hinweise zum Schulweg.</p><small>Gestern · Sekretariat</small></div></article>
+              <article class="announcement"><div class="announce-icon purple">✦</div><div><strong>Projektwoche 2027</strong><p>Die Anmeldung startet nächste Woche.</p><small>Vor 2 Tagen · Organisation</small></div></article>
+            </section>
+          </div>
+
+          <div class="lower-grid">
+            <section class="panel"><div class="panel-heading"><div><h2>Aufgaben & Erinnerungen</h2><p>Was als Nächstes ansteht</p></div><button class="text-btn" data-open="aufgaben">Alle Aufgaben →</button></div>
+              <div class="task-row"><span class="task-check"></span><div><strong>Vertretungsplan prüfen</strong><small>Heute · Organisation</small></div><span class="tag urgent">Wichtig</span></div>
+              <div class="task-row"><span class="task-check"></span><div><strong>Notenübersicht freigeben</strong><small>Morgen · Verwaltung</small></div><span class="tag">Offen</span></div>
+              <div class="task-row"><span class="task-check done">✓</span><div><strong>Wochenmitteilung versenden</strong><small>Erledigt</small></div><span class="tag complete">Erledigt</span></div>
+            </section>
+            <section class="panel"><div class="panel-heading"><div><h2>Schnellzugriff</h2><p>Häufig verwendete Bereiche</p></div></div>
+              <div class="quick-grid"><button data-open="personen"><span>♙</span>Personen</button><button data-open="klassenbuch"><span>▣</span>Klassenbuch</button><button data-open="anwesenheit"><span>✓</span>Anwesenheit</button><button data-open="kalender"><span>▦</span>Kalender</button></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <div class="modal-head"><div><p class="eyebrow">SCHULVERWALTUNG</p><h2>Neue Person hinzufügen</h2></div><button class="icon-btn" id="modalClose">×</button></div>
+      <form id="personForm">
+        <div class="form-grid">
+          <label>Vorname<input id="firstName" required placeholder="z. B. Max"></label>
+          <label>Nachname<input id="lastName" required placeholder="z. B. Mustermann"></label>
+          <label>Rolle<select id="personRole"><option>Lehrkraft</option><option>Schüler</option><option>Eltern</option><option>Schulleitung</option><option>Sekretariat</option></select></label>
+          <label>Klasse / Abteilung<input id="className" placeholder="z. B. 9A"></label>
+        </div>
+        <div class="generated"><small>Vorgeschlagene E-Mail-Adresse</small><strong id="generatedEmail">vorname.nachname@school.com</strong><small>Die Adresse ist ein Vorschlag. Für echten E-Mail-Versand muss eine Domain und ein Maildienst eingerichtet werden.</small></div>
+        <button class="btn btn-primary full" type="submit">Person lokal hinzufügen</button>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
   <script src="app.js"></script>
 </body>
 </html>
