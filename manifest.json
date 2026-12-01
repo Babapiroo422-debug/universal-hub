@@ -1,0 +1,10 @@
+{
+  "name": "Universal Hub",
+  "short_name": "Hub",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080d19",
+  "theme_color": "#10172a",
+  "description": "One account. Multiple possibilities.",
+  "icons": []
+}

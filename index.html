@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <meta name="description" content="Universal Hub – One account. Multiple possibilities.">
+  <title>Universal Hub</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" id="brand-home"><span class="brand-mark">U</span><span>Universal <b>Hub</b></span></a>
+      <div class="top-actions">
+        <button class="icon-btn" id="theme-toggle" aria-label="Change theme">☼</button>
+        <span class="avatar" id="user-avatar">U</span>
+      </div>
+    </header>
+    <main id="view" class="view" aria-live="polite"></main>
+    <footer class="footer">Universal Hub <span>•</span> Connect. Work. Learn.</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
